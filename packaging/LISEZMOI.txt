@@ -40,6 +40,12 @@ LA DEMONSTRATION
   6. Musique : Ouvrir... (mp3, wav, flac, mp4), Lecture. Voix : tapez une phrase, Dire.
   7. Enregistrer : enregistre la voie choisie (cliquez son titre), avant et apres ses blocs,
      dans deux fichiers WAV a comparer.
+  8. Numerisation (chap. 3) : Bruit -> « Balayage 20 Hz a 20 kHz », demutez, cochez Numerisation,
+     Reglages... : f_e = 8 kHz sans anti-repliement, le son monte puis redescend (repliement).
+     Cochez Anti-repliement : il s'arrete a f_e/2 = 4 kHz.
+  9. Bruit -> « Sinus 1 kHz pleine echelle » : le RSB mesure suit 6 n + 1,76 dB, +6 dB par bit.
+  10. Onglet Filtres, Prereglages « RII » : 5 coefficients au lieu de 201, H(z), equation aux
+     differences, poles dans le cercle unite (chap. 5).
 
 CONTENU
   table-de-mixage.exe   le programme
