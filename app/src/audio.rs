@@ -45,6 +45,8 @@ pub struct Retour {
     pub cretes: [f32; NB_VOIES],
     pub master: [f32; 2],
     pub coupe: [bool; NB_VOIES],
+    /// RSB mesuré par le bloc Numérisation de chaque voie (dB).
+    pub rsb: [Option<f32>; NB_VOIES],
     pub latence_ms: f32,
     /// Micro 1, Micro 2 perdus (débranchés).
     pub perdu: [bool; 2],
@@ -229,6 +231,7 @@ impl Moteur {
             cretes: self.table.cretes(),
             master: self.table.cretes_master(),
             coupe: std::array::from_fn(|i| self.table.coupe(i)),
+            rsb: std::array::from_fn(|i| self.table.rsb_db(i)),
             latence_ms: latence as f32 / FE * 1000.0,
             perdu: [self.perdus[0].load(Ordering::Relaxed), self.perdus[1].load(Ordering::Relaxed)],
             sortie_perdue: self.perdus[2].load(Ordering::Relaxed),

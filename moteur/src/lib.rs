@@ -4,9 +4,11 @@
 pub mod anti_bruit;
 pub mod coupe_cri;
 pub mod egaliseur;
+pub mod filtre;
 pub mod generateur;
 pub mod limiteur;
 pub mod niveau;
+pub mod numerisation;
 pub mod table;
 pub mod voie;
 
@@ -43,7 +45,7 @@ pub(crate) mod essais {
     }
 
     /// Amplitude à la fréquence f (Goertzel), sur la seconde moitié du signal.
-    fn amplitude_a(x: &[f32], f: f32) -> f32 {
+    pub fn amplitude_a(x: &[f32], f: f32) -> f32 {
         let x = &x[x.len() / 2..];
         let w = 2.0 * std::f64::consts::PI * f as f64 / FE as f64;
         let c = 2.0 * w.cos();

@@ -132,6 +132,10 @@ impl Table {
     pub fn coupe(&self, voie: usize) -> bool {
         self.voies[voie].coupe()
     }
+
+    pub fn rsb_db(&self, voie: usize) -> Option<f32> {
+        self.voies[voie].rsb_db()
+    }
 }
 
 impl Default for Table {

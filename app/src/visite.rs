@@ -29,14 +29,14 @@ struct Etape {
 
 const ETAPES: &[Etape] = &[
     Etape { zone: None, titre: "Bienvenue", texte: "Cette visite montre la table en quelques étapes. Échap la passe, les flèches avancent et reculent." },
-    Etape { zone: Some(Zone::Voie), titre: "Une voie", texte: "Chaque colonne est une voie : une source, son volume, son égaliseur et ses blocs. Cliquez sur son titre pour la voir sur le tracé." },
-    Etape { zone: Some(Zone::Source), titre: "La source", texte: "Le micro du PC, ou le téléphone : choisissez « Téléphone (Wi-Fi) » et tapez l'adresse et le code affichés par l'appli Micro table." },
-    Etape { zone: Some(Zone::Blocs), titre: "Les blocs", texte: "Anti-bruit enlève le bruit de fond de la pièce. Coupe-cri coupe un son plus fort que son seuil. Limiteur plafonne le niveau. « Réglages… » ouvre leurs seuils et leurs temps." },
+    Etape { zone: Some(Zone::Voie), titre: "Une voie", texte: "Chaque colonne est une voie avec sa source, son volume, son égaliseur et ses blocs. Cliquez sur son titre pour la voir sur le tracé." },
+    Etape { zone: Some(Zone::Source), titre: "La source", texte: "Le micro du PC, ou le téléphone. Choisissez « Téléphone Wi-Fi » puis tapez l'adresse et le code affichés par l'appli Micro table." },
+    Etape { zone: Some(Zone::Blocs), titre: "Les blocs", texte: "Dans l'ordre où le son les traverse. Numérisation repasse la voie dans un convertisseur plus lent et moins fin, comme au chapitre 3, et fait entendre le repliement et le bruit de quantification. Anti-bruit enlève le bruit de fond de la pièce. Coupe-cri coupe un son plus fort que son seuil. Limiteur plafonne le niveau. Filtre, RIF ou RII, se règle dans l'onglet Filtres. Les seuils se règlent sur place, Réglages… ouvre tout le reste." },
     Etape { zone: Some(Zone::Musique), titre: "Musique", texte: "Ouvrez un fichier mp3, wav, flac ou mp4. « Test cri » charge un enregistrement où quelqu'un parle puis crie, pour essayer le Coupe-cri." },
-    Etape { zone: Some(Zone::Voix), titre: "Voix", texte: "Tapez une phrase puis « Dire » : la voix de synthèse la lit dans la table." },
-    Etape { zone: Some(Zone::Bruit), titre: "Bruit", texte: "Un bruit de test (blanc, ronflement 50 Hz, souffle) pour essayer l'Anti-bruit. Il démarre en muet." },
+    Etape { zone: Some(Zone::Voix), titre: "Voix", texte: "Tapez une phrase puis « Dire », la voix de synthèse la lit dans la table." },
+    Etape { zone: Some(Zone::Bruit), titre: "Bruit", texte: "Un bruit de test blanc, un ronflement de 50 Hz ou un souffle, pour essayer l'Anti-bruit et le Filtre. Le sinus pleine échelle vérifie le RSB de la Numérisation, le balayage fait entendre le repliement. Il démarre en muet." },
     Etape { zone: Some(Zone::Sortie), titre: "Sortie", texte: "La carte son où sort le mélange, son volume, et un limiteur sur tout le mélange." },
-    Etape { zone: Some(Zone::Trace), titre: "Le tracé", texte: "La voie choisie : entrée en bleu, sortie en orange. Les lignes T et S sont les seuils du Coupe-cri et du Limiteur." },
+    Etape { zone: Some(Zone::Trace), titre: "Le tracé", texte: "La voie choisie, entrée en gris et sortie à l'encre. En vue Spectre les tirets donnent la réponse théorique de son égaliseur et de son filtre. Les lignes T et S sont les seuils du Coupe-cri et du Limiteur." },
     Etape { zone: Some(Zone::Enregistrer), titre: "Enregistrer", texte: "Enregistre la voie choisie avant et après ses blocs, en deux fichiers WAV." },
 ];
 
@@ -101,7 +101,7 @@ impl Visite {
                 ] {
                     p.rect_filled(r, 0.0, voile);
                 }
-                p.rect_stroke(c, 6.0, Stroke::new(2.5, style::ENTREE), StrokeKind::Outside);
+                p.rect_stroke(c, 0.0, Stroke::new(1.5, style::ENCRE), StrokeKind::Outside);
             }
             None => {
                 p.rect_filled(ecran, 0.0, voile);
@@ -119,7 +119,7 @@ impl Visite {
         egui::Area::new(Id::unique("visite-bulle")).order(Order::Tooltip).pivot(pivot).fixed_pos(pos).constrain(true).show(ctx, |ui| {
             egui::Frame::popup(ui.style()).inner_margin(14.0).show(ui, |ui| {
                 ui.set_max_width(330.0);
-                ui.label(RichText::new(etape.titre).strong().size(17.0));
+                ui.label(style::capitales(etape.titre, 15.0, style::ENCRE));
                 ui.add_space(4.0);
                 ui.label(RichText::new(etape.texte).size(14.0));
                 ui.add_space(10.0);
@@ -131,7 +131,7 @@ impl Visite {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let dernier = i + 1 == ETAPES.len();
                         let bouton = egui::Button::new(RichText::new(if dernier { "Terminer" } else { "Suivant" }).color(Color32::WHITE))
-                            .fill(style::ENTREE);
+                            .fill(style::ENCRE);
                         if ui.add(bouton).clicked() {
                             aller = Some(1);
                         }
@@ -167,5 +167,15 @@ mod tests {
         let uniques: std::collections::HashSet<_> = zones.iter().collect();
         assert_eq!(zones.len(), uniques.len());
         assert_eq!(uniques.len(), 9);
+    }
+
+    #[test]
+    fn textes_de_planche() {
+        // la planche : pas de deux-points, pas de parenthèses, pas de tiret cadratin dans le texte affiché
+        for e in ETAPES {
+            for t in [e.titre, e.texte] {
+                assert!(!t.contains(':') && !t.contains('(') && !t.contains('—'), "{t}");
+            }
+        }
     }
 }

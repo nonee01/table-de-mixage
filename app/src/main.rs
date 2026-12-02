@@ -3,6 +3,7 @@
 mod anneau;
 mod audio;
 mod enregistrement;
+mod fichier;
 mod sources;
 mod style;
 mod telephone;
@@ -22,7 +23,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Table de mixage")
-            .with_inner_size([1060.0, 720.0])
+            .with_inner_size([1280.0, 800.0])
             .with_icon(eframe::icon_data::from_png_bytes(include_bytes!("../assets/icone.png")).expect("icône")),
         ..Default::default()
     };

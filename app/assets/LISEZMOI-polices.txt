@@ -1,0 +1,7 @@
+TeX Gyre Heros (clone libre d'Helvetica), copié depuis TeX Live :
+/usr/share/texmf-dist/fonts/opentype/public/tex-gyre/
+
+Copyright 2007-2009 B. Jackowski et J. M. Nowacki, GUST e-foundry.
+Licence : GUST Font License, https://www.gust.org.pl/projects/e-foundry/licenses
+
+DejaVuSans.ttf sert de secours pour les signes que Heros n'a pas (₀ par exemple).

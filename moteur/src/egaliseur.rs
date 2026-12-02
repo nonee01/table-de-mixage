@@ -10,23 +10,24 @@ use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 use crate::niveau::db_vers_lin;
 use crate::{BLOC, FE};
 
-const M: usize = 511;
+pub const M: usize = 511;
 const TF: usize = 1024; // ≥ BLOC + M − 1
-const COUPURE_BASSE: f32 = 250.0;
-const COUPURE_HAUTE: f32 = 4000.0;
+pub const COUPURE_BASSE: f32 = 250.0;
+pub const COUPURE_HAUTE: f32 = 4000.0;
 
-/// Coefficients T_e·h_k du passe-bas du TP : h = 2 f_c sinc(2 f_c (t − t_0)), fenêtre de Hamming, m impair.
-pub fn passe_bas(fc: f32, m: usize) -> Vec<f32> {
+/// Coefficient k de T_e·h_k du passe-bas du TP : h = 2 f_c sinc(2 f_c (t − t_0)), m impair, fenêtre de Hamming si `hamming`.
+pub fn coef_passe_bas(fc: f32, m: usize, k: usize, hamming: bool) -> f32 {
     let te = 1.0 / FE;
     let t0 = (m - 1) as f32 / 2.0;
-    (0..m)
-        .map(|k| {
-            let u = 2.0 * fc * (k as f32 - t0) * te;
-            let sinc = if u == 0.0 { 1.0 } else { (PI * u).sin() / (PI * u) };
-            let hamming = 0.54 - 0.46 * (2.0 * PI * k as f32 / (m - 1) as f32).cos();
-            te * 2.0 * fc * sinc * hamming
-        })
-        .collect()
+    let u = 2.0 * fc * (k as f32 - t0) * te;
+    let sinc = if u == 0.0 { 1.0 } else { (PI * u).sin() / (PI * u) };
+    let w = if hamming && m > 1 { 0.54 - 0.46 * (2.0 * PI * k as f32 / (m - 1) as f32).cos() } else { 1.0 };
+    te * 2.0 * fc * sinc * w
+}
+
+/// Coefficients T_e·h_k du passe-bas du TP, fenêtre de Hamming, m impair.
+pub fn passe_bas(fc: f32, m: usize) -> Vec<f32> {
+    (0..m).map(|k| coef_passe_bas(fc, m, k, true)).collect()
 }
 
 /// Passe-haut : δ(t − t_0) moins le passe-bas.

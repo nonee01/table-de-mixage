@@ -1,4 +1,5 @@
-//! Bruits de test pour la voie Bruit : blanc, ronflement 50 Hz, souffle (bruit rose). Tous à -20 dBFS.
+//! Sons de test pour la voie Bruit : blanc, ronflement 50 Hz, souffle (bruit rose), tous à -20 dBFS ;
+//! un sinus de 1 kHz pleine échelle pour le RSB de la Numérisation (diapo 27) et un balayage pour le repliement.
 
 use std::f32::consts::TAU;
 
@@ -12,19 +13,39 @@ pub enum TypeBruit {
     Blanc,
     Ronflement50,
     Souffle,
+    /// 1 kHz, crête 1 : le sinus pleine échelle de RSB = 6 n + 1,76 dB.
+    Sinus1k,
+    /// 20 Hz à 20 kHz en 10 s, linéaire, crête 0,5 : au-delà de f_e/2 on l'entend redescendre (repliement).
+    Balayage,
+}
+
+impl TypeBruit {
+    pub const TOUS: [TypeBruit; 5] = [Self::Blanc, Self::Ronflement50, Self::Souffle, Self::Sinus1k, Self::Balayage];
+
+    pub fn nom(self) -> &'static str {
+        match self {
+            Self::Blanc => "Bruit blanc",
+            Self::Ronflement50 => "Ronflement 50 Hz",
+            Self::Souffle => "Souffle",
+            Self::Sinus1k => "Sinus 1 kHz pleine échelle",
+            Self::Balayage => "Balayage 20 Hz à 20 kHz",
+        }
+    }
 }
 
 pub struct Generateur {
     type_bruit: TypeBruit,
     graine: u32,
     phase: f32,
+    /// Temps écoulé dans le balayage (s).
+    t_balayage: f32,
     rose: [f32; 7],
     echelle_rose: f32,
 }
 
 impl Generateur {
     pub fn new(graine: u32) -> Self {
-        let mut g = Generateur { type_bruit: TypeBruit::Blanc, graine: graine.max(1), phase: 0.0, rose: [0.0; 7], echelle_rose: 1.0 };
+        let mut g = Generateur { type_bruit: TypeBruit::Blanc, graine: graine.max(1), phase: 0.0, t_balayage: 0.0, rose: [0.0; 7], echelle_rose: 1.0 };
         // le filtre rose n'a pas un gain simple : on le mesure une fois sur 1 s
         let mut somme = 0.0f64;
         for _ in 0..48_000 {
@@ -74,6 +95,17 @@ impl Generateur {
                     let p = TAU * self.phase;
                     A * (p.sin() + 0.5 * (2.0 * p).sin() + 0.25 * (3.0 * p).sin() + 0.125 * (4.0 * p).sin())
                 }
+                TypeBruit::Sinus1k => {
+                    self.phase = (self.phase + 1000.0 / FE) % 1.0;
+                    (TAU * self.phase).sin()
+                }
+                TypeBruit::Balayage => {
+                    const DUREE: f32 = 10.0;
+                    self.t_balayage = (self.t_balayage + 1.0 / FE) % DUREE;
+                    let f = 20.0 + (20_000.0 - 20.0) * self.t_balayage / DUREE;
+                    self.phase = (self.phase + f / FE) % 1.0;
+                    0.5 * (TAU * self.phase).sin()
+                }
             };
         }
     }
@@ -91,6 +123,17 @@ mod tests {
             g.set_type(t);
             let y = par_blocs(&vec![0.0; 48_000], |b| g.remplir(b));
             assert!((rms_db(&y) + 20.0).abs() < 1.0, "{t:?} : {} dB", rms_db(&y));
+        }
+    }
+
+    #[test]
+    fn sinus_pleine_echelle_et_balayage() {
+        for (t, crete_voulue) in [(TypeBruit::Sinus1k, 1.0), (TypeBruit::Balayage, 0.5)] {
+            let mut g = Generateur::new(1);
+            g.set_type(t);
+            let y = par_blocs(&vec![0.0; 48_000], |b| g.remplir(b));
+            let c = crate::niveau::crete(&y);
+            assert!((c - crete_voulue).abs() < 0.01, "{t:?} : crête {c}");
         }
     }
 }
