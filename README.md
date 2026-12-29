@@ -1,5 +1,7 @@
 # Table de mixage
 
+![La table de mixage, ses cinq voies, ses filtres et le téléphone qui sert de micro](media/plate.webp)
+
 Une table de mixage pour le TP de traitement du signal : cinq voies (deux micros, une musique, une voix de synthèse, un bruit de test), et sur chaque voie les blocs vus en cours, que l'on coche pendant qu'on parle :
 
 - **Numérisation** (chap. 3) : la voie repasse dans un convertisseur plus lent et moins fin. Filtre anti-repliement, f_e de 48 à 2 kHz, quantification sur 1 à 16 bits par arrondi ou troncature, restitution par un passe-bas à f_e/2. La table mesure le RSB et le met à côté de 6 n + 1,76 dB.
